@@ -3,9 +3,12 @@
 #include <QtWidgets>
 
 #include "Leaderbord.h"
+#include <iostream>
 #include <fstream>
 #include <iomanip>
 #include <filesystem>
+
+using namespace std;
 
 // ================= CORE AND FILE SAVING =================
 // rank el la3eeb (1 = el a7san). lazem yekoon mawgoud. O(log n)
@@ -51,28 +54,28 @@ const char* DATA_FILE = "players.txt";
 
 // In-order traversal writes every player (ID, score, name).
 // quoted() preserves names containing spaces or quotation marks.
-void writePlayers(std::ostream& out, Node* n) {
+void writePlayers(ostream& out, Node* n) {
     if (!n) return;
     writePlayers(out, n->left);
-    out << n->id << ' ' << n->score << ' ' << std::quoted(n->name) << '\n';
+    out << n->id << ' ' << n->score << ' ' << quoted(n->name) << '\n';
     writePlayers(out, n->right);
 }
 
 // Write a temporary file first, then replace the previous saved file.
 bool saveToFile(Node* root) {
-    const std::filesystem::path temp = "players.txt.tmp";
-    std::ofstream out(temp, std::ios::trunc);
+    const filesystem::path temp = "players.txt.tmp";
+    ofstream out(temp, ios::trunc);
     if (!out) return false;
     writePlayers(out, root);
     out.close();
-    std::error_code error;
+    error_code error;
     if (!out) {
-        std::filesystem::remove(temp, error);
+        filesystem::remove(temp, error);
         return false;
     }
-    std::filesystem::rename(temp, DATA_FILE, error);
+    filesystem::rename(temp, DATA_FILE, error);
     if (error) {
-        std::filesystem::remove(temp, error);
+        filesystem::remove(temp, error);
         return false;
     }
     return true;
